@@ -15,10 +15,8 @@ import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Stream;
 
 @Service
 public class AccountService {
@@ -41,7 +39,9 @@ public class AccountService {
                 requestDto.description(),
                 requestDto.category()
         );
-        List<AdditionalInformation> additionalInformationsList = requestDto.additionalInformation().stream()
+        List<AdditionalInformation> additionalInformationsList = requestDto.additionalInformation() == null
+                ? List.of()
+                : requestDto.additionalInformation().stream()
                 .map(info -> AdditionalInformation.create(account, info.type(), info.value(), info.key()))
                 .toList();
         account.addAdditionalInformation(additionalInformationsList);
