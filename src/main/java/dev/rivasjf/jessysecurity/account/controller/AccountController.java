@@ -6,6 +6,7 @@ import dev.rivasjf.jessysecurity.account.dto.response.AccountListResponseDto;
 import dev.rivasjf.jessysecurity.account.dto.response.AccountResponseDto;
 import dev.rivasjf.jessysecurity.account.service.AccountService;
 import dev.rivasjf.jessysecurity.common.Dto.ApiResponse;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -26,7 +27,7 @@ public class AccountController {
 
     @PostMapping("/register")
     public ResponseEntity<AccountResponseDto> registerAccount(
-            @RequestBody AccountRegisterRequestDto requestDto,
+            @Valid @RequestBody AccountRegisterRequestDto requestDto,
             @AuthenticationPrincipal UserDetails userDetails) {
         return ApiResponse.success(HttpStatus.CREATED, this.accountService.registerAccount(userDetails.getUsername(), requestDto));
     }
