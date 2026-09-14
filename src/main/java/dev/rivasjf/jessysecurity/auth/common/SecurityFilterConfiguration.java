@@ -33,6 +33,7 @@ public class SecurityFilterConfiguration {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .authorizeHttpRequests(req ->
                                 req.requestMatchers("/auth/**").permitAll()
+                                        .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                                         .requestMatchers("/now","/").permitAll()
                                         .anyRequest().authenticated())
                 .sessionManagement(sessionManagement ->
