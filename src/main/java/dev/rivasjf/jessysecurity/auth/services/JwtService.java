@@ -4,6 +4,7 @@ import dev.rivasjf.jessysecurity.user.entity.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
@@ -13,9 +14,12 @@ import java.util.Date;
 @Service
 public class JwtService {
 
-    private String secretKey = "3nEXMTCpNcpiUbA3q6U8MffjEKNhCocSAaSj4LBQwHKTAqcrXRV/E1cEKDFEEogQQCoPUp0seNslLKVnXkj2fA==";
-    private Long expiration = 300000L;
-    private Long refreshExpiration = 604800000L;
+    @Value("${JWT_SECRET_KEY}")
+    private String secretKey;
+    @Value("${JWT_EXPIRATION}")
+    private Long expiration;
+    @Value("${JWT_REFRESH_EXPIRATION}")
+    private Long refreshExpiration;
 
 
     public String generateToken(User user){

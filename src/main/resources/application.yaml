@@ -20,6 +20,12 @@ spring:
     enabled: true
 
 
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
 server:
   port: 3000
   servlet:
