@@ -110,6 +110,79 @@ Para compilar el proyecto y ejecutar las pruebas antes de iniciarlo, ejecuta opc
 
 Si iniciaste PostgreSQL con Docker, puedes detenerlo con `docker stop jessysecurity-postgres` y volver a iniciarlo con `docker start jessysecurity-postgres`.
 
+## Despliegue con Docker Compose
+
+El archivo `docker-compose.yml` inicia PostgreSQL y la imagen de la API publicada en Docker Hub. Este flujo despliega la imagen existente; no construye la imagen desde el código local.
+
+### 1. Requisitos
+
+Instala Docker Engine y Docker Compose v2 en el servidor. Clona el repositorio y entra en su directorio:
+
+```bash
+git clone https://github.com/jessysecurity/jessy-security.git
+cd jessy-security
+```
+
+### 2. Configurar el entorno
+
+Crea el archivo `.env` a partir de la plantilla:
+
+```bash
+cp .env.example .env
+```
+
+Edita `.env` y sustituye las credenciales de ejemplo. Para este Compose, configura los valores coherentemente con este ejemplo (usa contraseñas propias y seguras):
+
+```dotenv
+DB_PS_USER=jessy_security
+DB_PS_PASSWORD=cambia_esta_clave
+IMAGE_TAG=0.1
+DB_URL=jdbc:postgresql://database:5432/jessy_security
+DB_USERNAME=jessy_security
+DB_PASSWORD=cambia_esta_clave
+DB_MIGRATION_USER=jessy_security
+DB_MIGRATION_PASSWORD=cambia_esta_clave
+```
+
+Compose crea inicialmente una base de datos con el mismo nombre que `DB_PS_USER`. En este ejemplo se usa ese usuario para la aplicación y Flyway; así, ambos cuentan con permisos para sus operaciones. El host de la URL JDBC debe ser `database`, el nombre del servicio en Compose, no `localhost`. `IMAGE_TAG` debe coincidir con una etiqueta publicada de `rivasjf/jessy-security`.
+
+No subas `.env` al repositorio. Si el volumen de PostgreSQL ya fue inicializado, cambiar las variables de usuario o contraseña no modifica las credenciales que ya guarda la base de datos.
+
+### 3. Descargar e iniciar los contenedores
+
+Desde la raíz del proyecto:
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+Flyway ejecuta las migraciones cuando se inicia la API. Para revisar el estado y los registros:
+
+```bash
+docker compose ps
+docker compose logs -f api
+```
+
+La API queda disponible en `http://<servidor>:3000/api`; Swagger está en `http://<servidor>:3000/api/swagger-ui.html`. En producción, restringe el acceso al puerto `5432` de PostgreSQL mediante el firewall y utiliza HTTPS mediante un proxy inverso delante de la API.
+
+### 4. Actualizar o detener los servicios
+
+Para desplegar una nueva versión publicada, cambia `IMAGE_TAG` en `.env` por la etiqueta deseada y ejecuta:
+
+```bash
+docker compose pull api
+docker compose up -d
+```
+
+Para detener los contenedores sin borrar la base de datos:
+
+```bash
+docker compose down
+```
+
+La base de datos se conserva en el volumen `jessy-security-data`. **No ejecutes `docker compose down -v` a menos que quieras eliminar también los datos.**
+
 ### Flujo de Autenticación
 
 ```
