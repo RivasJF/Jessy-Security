@@ -5,11 +5,11 @@
 **JessySecurity** es una aplicación backend segura de gestión de contraseñas y cuentas, construida con Spring Boot 4.0.6. Funciona como complemento para <b>APIs Zero-Knowledge</b>, permitiendo almacenar y administrar credenciales de múltiples servicios de manera segura.
 
 ### Información del Proyecto
-- **Nombre:** JessySecurity (Expense Manager)
+- **Nombre:** JessySecurity
 - **Versión:** 0.1
 - **Java:** 21
 - **Spring Boot:** 4.0.6
-- **Base de Datos:** PostgreSQL / H2 (desarrollo)
+- **Base de Datos:** PostgreSQL 
 - **Lenguajes:** Java + Kotlin
 
 ## Características
@@ -44,9 +44,71 @@
 
 ### Sistema
 - **Java:** 21 o superior
-- **Maven:** 3.8.1 o superior
-- **PostgreSQL:** 12+ (producción) o H2 (desarrollo)
-- **Docker:** Para ejecutar con Docker (opcional)
+- **Spring Boot:** 4.0.6
+- **PostgreSQL:** 12 o superior
+- **Docker:** opcional, para iniciar PostgreSQL en un contenedor
+
+## Instalación y Configuración
+
+### 1. Clonar el repositorio
+```bash
+git clone https://github.com/jessysecurity/jessy-security.git
+cd jessy-security
+```
+
+### 2. Preparar PostgreSQL
+
+Elige una de estas opciones:
+
+**Usar una instalación local de PostgreSQL:** conéctate como administrador y crea un usuario y una base de datos para desarrollo:
+
+```sql
+CREATE ROLE jessy_app WITH LOGIN PASSWORD 'cambia_esta_clave';
+CREATE DATABASE jessy_security OWNER jessy_app;
+```
+
+**O iniciar PostgreSQL con Docker:**
+
+```bash
+docker run --name jessysecurity-postgres \
+  -e POSTGRES_DB=jessy_security \
+  -e POSTGRES_USER=jessy_app \
+  -e POSTGRES_PASSWORD=cambia_esta_clave \
+  -p 5432:5432 \
+  -v jessysecurity-data:/var/lib/postgresql/data \
+  -d postgres:15-alpine
+```
+
+Este usuario será propietario de la base y se usará tanto para la aplicación como para Flyway, lo que simplifica la configuración local. Para producción, configura usuarios y permisos separados siguiendo el principio de mínimo privilegio.
+
+### 3. Configurar las variables de entorno
+
+En la misma terminal desde la que iniciarás la aplicación, define las credenciales creadas en el paso anterior. Sustituye la contraseña de ejemplo por la tuya:
+
+```bash
+export DB_URL='jdbc:postgresql://localhost:5432/jessy_security'
+export DB_USERNAME='jessy_app'
+export DB_PASSWORD='cambia_esta_clave'
+export DB_MIGRATION_USER='jessy_app'
+export DB_MIGRATION_PASSWORD='cambia_esta_clave'
+```
+
+El archivo `.env.example` sirve como referencia para Docker Compose, pero Spring Boot no carga automáticamente un archivo `.env` al ejecutar `./mvnw spring-boot:run`. No guardes contraseñas reales en archivos versionados.
+
+### 4. Iniciar la aplicación
+```bash
+./mvnw spring-boot:run
+```
+
+En el primer inicio, Flyway aplica las migraciones automáticamente. La API queda disponible en `http://localhost:3000/api`; Swagger está en `http://localhost:3000/api/swagger-ui.html`.
+
+Para compilar el proyecto y ejecutar las pruebas antes de iniciarlo, ejecuta opcionalmente:
+
+```bash
+./mvnw clean verify
+```
+
+Si iniciaste PostgreSQL con Docker, puedes detenerlo con `docker stop jessysecurity-postgres` y volver a iniciarlo con `docker start jessysecurity-postgres`.
 
 ### Flujo de Autenticación
 
